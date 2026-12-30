@@ -1,0 +1,25 @@
+manifest = 1
+id = "login-cloudflare"
+name = "Cloudflare Access sign-in"
+version = "0.1.0"
+description = "Sign in with the Cloudflare Access login in front of the server."
+license = "AGPL-3.0-or-later"
+
+[requires]
+core = ">=1.13,<2"
+login-oidc = ">=0.1,<1"
+
+[python]
+dependencies = []
+
+[system]
+commands = []
+services = [{ name = "Cloudflare Access with a Cloudflare Tunnel", reason = "Access signs you in and adds a signed token to each request", optional = false, setting = "team" }]
+
+[uses]
+network = ["https://<team>.cloudflareaccess.com/cdn-cgi/access/certs (public keys: hourly, once a minute if unknown)"]
+files = []
+programs = []
+
+[entry]
+python = "actl_login_cloudflare:contributor"
