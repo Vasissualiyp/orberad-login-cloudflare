@@ -1,4 +1,4 @@
-"""`actl login-cloudflare check|seen`. Neither changes the sign-in settings."""
+"""`orberad login-cloudflare check|seen`. Neither changes the sign-in settings."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ import shlex
 import sys
 from typing import Any, TextIO
 
-from agentctl_core.auth.exposure import ExposureError, parse_listen
-from agentctl_core.auth.identities import Identities
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.exposure import ExposureError, parse_listen
+from orberad.auth.identities import Identities
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
 
 from . import config
 from .provider import HEADER
@@ -20,8 +20,8 @@ from .seen import add_command
 
 ID = "login-cloudflare"
 TOKEN_CHARS = 16384
-# Before `actl web login try` an entry ending so brought the button up. It never signs in (a user ID
-# holds no space), but core counts it as listed.
+# Before `orberad web login try` an entry ending so brought the button up. It never signs in (a
+# user ID holds no space), but core counts it as listed.
 NOBODY = "first sign-in"
 EXAMPLE = '[plugins.login-cloudflare]\nteam = "example-team"\naudience = "<AUD tag>"'
 Line = tuple[str, str, str, str]  # id, status, detail, fix
@@ -59,7 +59,7 @@ def _listener(booted: Any) -> Line:
         entries = booted.config.get("web.listen", [])
         specs = [parse_listen(entry, own_uid=os.getuid()) for entry in entries]
     except ExposureError:
-        return ("listener", "fail", "the listeners are not valid", "run actl doctor --exposure")
+        return ("listener", "fail", "the listeners are not valid", "run orberad doctor --exposure")
     tunnels = [s for s in specs if s.trust == "proxy" and HEADER in s.identity_headers]
     if not tunnels:
         fix = (
@@ -108,11 +108,11 @@ def _identity(booted: Any, found: config.Settings) -> Line:
     subjects = {str(i.get("subject", "")) for i in listed if i.get("provider") == ID}
     helpers = sorted(s for s in subjects if s.endswith(f" {NOBODY}"))
     if helpers:
-        remove = [f"actl web login remove identity {ID} {shlex.quote(s)}" for s in helpers]
+        remove = [f"orberad web login remove identity {ID} {shlex.quote(s)}" for s in helpers]
         if len(helpers) == len(subjects):
             note = "only a helper entry is listed, which is nobody: press the button it shows, see"
             note += " who it was, list yourself, and remove the helper last"
-            return ("identity", "warn", note, "\n".join([f"actl {ID} seen", *remove]))
+            return ("identity", "warn", note, "\n".join([f"orberad {ID} seen", *remove]))
         note = "a helper entry is listed that is nobody, yet counts as a sign-in method; remove it"
         return ("identity", "warn", note, "\n".join(remove))
     if subjects:
@@ -120,7 +120,7 @@ def _identity(booted: Any, found: config.Settings) -> Line:
     if found.config is None:
         return ("identity", "warn", "nobody listed yet", "")
     note = "nobody listed yet: show the button for 10 minutes, press it, then see who it was"
-    return ("identity", "warn", note, f"actl web login try {ID}\nactl {ID} seen")
+    return ("identity", "warn", note, f"orberad web login try {ID}\norberad {ID} seen")
 
 
 def _machines(booted: Any) -> Line:

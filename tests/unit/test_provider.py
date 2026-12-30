@@ -3,14 +3,14 @@ from __future__ import annotations
 import logging
 
 import pytest
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth.types import LoginContext
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
 from tests.stub_jwt import CODES, StubJwtService
 
-from actl_login_cloudflare import config
-from actl_login_cloudflare.provider import AccessProvider, hint
-from actl_login_cloudflare.seen import Seen
+from orberad_login_cloudflare import config
+from orberad_login_cloudflare.provider import AccessProvider, hint
+from orberad_login_cloudflare.seen import Seen
 
 ISSUER = "https://example-team.cloudflareaccess.com"
 AUD = "0123456789abcdef"
@@ -192,7 +192,7 @@ def test_no_service(make):
         ({}, "Not set up on this server."),
         (
             {"team": "Example"},
-            "The settings are not valid; run actl login-cloudflare check on the host.",
+            "The settings are not valid; run orberad login-cloudflare check on the host.",
         ),
     ],
 )
@@ -261,7 +261,7 @@ def test_begin_for_a_login(make):
 )
 def test_no_token_in_logs(make, service, caplog, secret):
     caplog.set_level(logging.DEBUG)
-    caplog.set_level(logging.DEBUG, logger="actl")  # the base's loggers stop at WARNING
+    caplog.set_level(logging.DEBUG, logger="orberad")  # the base's loggers stop at WARNING
     provider = make()
     ctx = context({"cf-access-jwt-assertion": secret})
     for answer in ("sig", claims(type="org"), claims(), "keys"):

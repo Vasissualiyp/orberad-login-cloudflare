@@ -25,7 +25,7 @@ What it does:
   confirmation on, the default).
 - Revoking a device blocks that kind of browser for that user from signing in by itself again, not
   your other browsers. Two machines with the same browser and system share a hint: revoking one
-  blocks both, until `actl web login unblock login-cloudflare <hint>`.
+  blocks both, until `orberad web login unblock login-cloudflare <hint>`.
 
 What it does **not** do: stop someone who has your Access session or your account at the identity
 provider behind Access. The User-Agent is chosen by the browser, and every site you visit can read
@@ -57,7 +57,7 @@ This method counts as single sign-on, so it is enough on its own once an identit
 its settings are missing or broken, login-oidc is missing, or no proxy listener has
 `cf-access-jwt-assertion` in `identity_headers`, the listed identities count for nothing: such a
 server does not start with this method alone, and your last other method cannot be removed. A certs
-address that does not answer changes neither. Run `actl login-cloudflare check` before every
+address that does not answer changes neither. Run `orberad login-cloudflare check` before every
 restart after a change. If the server does not start, correct the settings or run
-`actl web login add password --totp`, which needs no running server; while it runs, `actl web pair`
+`orberad web login add password --totp`, which needs no running server; while it runs, `orberad web pair`
 is the way back.

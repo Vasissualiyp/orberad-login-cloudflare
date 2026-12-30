@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "actl-login-cloudflare"
+name = "orberad-login-cloudflare"
 version = "0.1.0"
 description = "Sign in with the Cloudflare Access login in front of the server."
 readme = "README.md"
@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/actl_login_cloudflare"]
+packages = ["src/orberad_login_cloudflare"]
 
 [tool.ruff]
 line-length = 100

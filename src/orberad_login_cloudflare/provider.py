@@ -8,12 +8,12 @@ import threading
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agentctl_core.auth import clean_name
-from agentctl_core.auth.types import Availability, Identity, LoginContext, Subject
-from agentctl_core.kernel import log
-from agentctl_core.kernel.clock import Clock, SystemClock
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth import clean_name
+from orberad.auth.types import Availability, Identity, LoginContext, Subject
+from orberad.kernel import log
+from orberad.kernel.clock import Clock, SystemClock
+from orberad.kernel.errors import Denied
+from orberad.kernel.store import JsonStore
 
 from . import config
 from .seen import Seen
@@ -84,7 +84,7 @@ class AccessProvider:
         if state == "off":
             return Availability(False, "Not set up on this server.")
         if state != "ok":
-            reason = "The settings are not valid; run actl login-cloudflare check on the host."
+            reason = "The settings are not valid; run orberad login-cloudflare check on the host."
             return Availability(False, reason)
         if self._service() is None:
             return Availability(False, "Needs the login-oidc plugin.")

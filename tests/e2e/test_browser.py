@@ -6,7 +6,7 @@ import json
 import shlex
 
 import pytest
-from agentctl_core.testing.browser import (
+from orberad.testing.browser import (
     DESKTOP,
     PHONE,
     assert_clean,
@@ -26,8 +26,8 @@ LOOKS = [
     for scheme in ("light", "dark")
 ]
 LIST_VIEW = (
-    "if (!localStorage.getItem('actl.view'))"
-    " localStorage.setItem('actl.view', JSON.stringify('list'))"
+    "if (!localStorage.getItem('orberad.view'))"
+    " localStorage.setItem('orberad.view', JSON.stringify('list'))"
 )
 BUTTON = "Continue with Cloudflare Access"
 BANNER = "Cloudflare Access knows you, but this machine is new here"
@@ -76,14 +76,14 @@ def method(page) -> str:
 
 
 def printed(site, command: str, starting: str) -> list[str]:
-    """The `actl` command that `actl login-cloudflare <command>` prints, as its arguments."""
-    lines = site.actl(ID, command).stdout.splitlines()
+    """The `orberad` command that `orberad login-cloudflare <command>` prints, as its arguments."""
+    lines = site.orberad(ID, command).stdout.splitlines()
     (found,) = [line.strip() for line in lines if line.strip().startswith(starting)]
     return shlex.split(found)[1:]
 
 
 def pair_on_the_page(site, page) -> None:
-    code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+    code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
     if not page.locator("#code").is_visible():
         page.get_by_text("Pair with a code from the host").click()
     page.locator("#code").fill(code)
@@ -102,16 +102,16 @@ def test_first_sign_in_with_nobody_listed(behind, look, size, scheme):
     page.locator("#code").wait_for()
     assert page.get_by_role("button", name=BUTTON).count() == 0
     shot("nobody-listed")
-    site.actl(*printed(site, "check", "actl web login try"))
+    site.orberad(*printed(site, "check", "orberad web login try"))
     page.reload()
     page.get_by_role("button", name=BUTTON).click()
     page.get_by_text("nobody is listed for this method yet").wait_for()
-    site.actl(*printed(site, "seen", "actl web login add identity"))
+    site.orberad(*printed(site, "seen", "orberad web login add identity"))
     page.reload()
     page.get_by_text(BANNER).wait_for()
     pair_on_the_page(site, page)
     assert method(page) == ID
-    checked = json.loads(site.actl(ID, "check", "--json").stdout)["checks"]
+    checked = json.loads(site.orberad(ID, "check", "--json").stdout)["checks"]
     identity = next(line for line in checked if line["id"] == "identity")
     assert identity["status"] == "ok"
     assert_clean(watch)

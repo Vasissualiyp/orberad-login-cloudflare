@@ -6,10 +6,10 @@ import shlex
 from collections.abc import Mapping
 from typing import Any
 
-from agentctl_core.auth import clean_name
-from agentctl_core.kernel import log
-from agentctl_core.kernel.clock import Clock, SystemClock, iso, parse
-from agentctl_core.kernel.store import JsonStore
+from orberad.auth import clean_name
+from orberad.kernel import log
+from orberad.kernel.clock import Clock, SystemClock, iso, parse
+from orberad.kernel.store import JsonStore
 
 MAX_ROWS = 10
 QUIET_S = 60.0
@@ -49,5 +49,5 @@ class Seen:
 
 
 def add_command(provider: str, row: Mapping[str, str]) -> str:
-    command = f"actl web login add identity {provider} {shlex.quote(row['subject'])}"
+    command = f"orberad web login add identity {provider} {shlex.quote(row['subject'])}"
     return command + (f" --label {shlex.quote(row['label'])}" if row["label"] else "")

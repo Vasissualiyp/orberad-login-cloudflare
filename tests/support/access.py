@@ -114,13 +114,13 @@ def prefill(
 
 
 def main() -> None:
-    from agentctl_core.kernel.paths import Paths
+    from orberad.kernel.paths import Paths
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--home", required=True, help="the server's ACTL_HOME")
+    parser.add_argument("--home", required=True, help="the server's ORBERAD_HOME")
     parser.add_argument("--minutes", type=float, default=60, help="0 makes an expired token")
     args = parser.parse_args()
-    paths = Paths.from_env({"ACTL_HOME": args.home})
+    paths = Paths.from_env({"ORBERAD_HOME": args.home})
     paths.ensure()
     prefill(paths, key())
     now = int(time.time())

@@ -9,24 +9,24 @@ import pytest
 from tests.conftest import OIDC
 
 pytest.importorskip(
-    "actl_login_oidc.service",
+    "orberad_login_oidc.service",
     reason=f"needs the source of the login-oidc plugin at {OIDC}: clone it there or set"
-    " ACTL_LOGIN_OIDC_TREE (README, Development)",
+    " ORBERAD_LOGIN_OIDC_TREE (README, Development)",
 )
 
-from actl_login_oidc import fetch as oidc_fetch
-from actl_login_oidc.service import JwtService
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.errors import Denied
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.kernel.store import JsonStore
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from orberad.auth.types import LoginContext
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.errors import Denied
+from orberad.kernel.paths import Paths
+from orberad.kernel.store import JsonStore
+from orberad_login_oidc import fetch as oidc_fetch
+from orberad_login_oidc.service import JwtService
 from tests.support import access
 
-from actl_login_cloudflare import config
-from actl_login_cloudflare.provider import AccessProvider
-from actl_login_cloudflare.seen import Seen
+from orberad_login_cloudflare import config
+from orberad_login_cloudflare.provider import AccessProvider
+from orberad_login_cloudflare.seen import Seen
 
 SETTINGS = config.parse({"team": access.TEAM, "audience": access.AUD})
 

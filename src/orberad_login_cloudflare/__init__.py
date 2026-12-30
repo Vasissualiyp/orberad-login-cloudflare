@@ -13,10 +13,10 @@ class Plugin:
 
     def register(self, api: Any) -> None:
         try:
-            import agentctl_core.auth.types  # noqa: F401 - a node has no login package
+            import orberad.auth.types  # noqa: F401 - a node has no login package
         except ImportError:
             return
-        from agentctl_core.kernel.contrib import CliCommand
+        from orberad.kernel.contrib import CliCommand
 
         from . import config
         from .provider import AccessProvider
@@ -39,7 +39,7 @@ class Plugin:
         )
         api.points.contribute("core.login_providers", provider)
         help_text = "check and help Cloudflare Access sign-in"
-        command = CliCommand("login-cloudflare", help_text, "actl_login_cloudflare.cli:COMMAND")
+        command = CliCommand("login-cloudflare", help_text, "orberad_login_cloudflare.cli:COMMAND")
         api.points.contribute("core.cli", command)
 
 

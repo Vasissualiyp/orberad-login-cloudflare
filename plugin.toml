@@ -22,4 +22,4 @@ files = []
 programs = []
 
 [entry]
-python = "actl_login_cloudflare:contributor"
+python = "orberad_login_cloudflare:contributor"

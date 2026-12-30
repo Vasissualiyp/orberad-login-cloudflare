@@ -45,7 +45,7 @@ def test_new_machine_then_confirmed_by_pairing(site):
     listed(site, confirm=True)
     first = site.sign_in()
     assert (first.status, first.json()["code"]) == (403, "new_machine"), first.body
-    code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+    code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
     paired = site.request(
         "POST",
         "/login/pair",
@@ -102,7 +102,7 @@ def test_revoke_blocks_that_browser_kind_only(site):
     listed(site)
     firefox, twice = site.sign_in(agent=FIREFOX), site.sign_in(agent=FIREFOX)
     chrome = site.sign_in(agent=CHROME)
-    site.actl("web", "revoke", device_of(site, firefox)["id"])
+    site.orberad("web", "revoke", device_of(site, firefox)["id"])
     for reply, status in ((firefox, 401), (twice, 401), (chrome, 200)):
         assert site.request("GET", "/api/session", cookie=cookie_of(reply)).status == status
     refused(site.sign_in(agent=FIREFOX))
@@ -115,21 +115,21 @@ def test_unlisted_then_listed(site):
     site.configure(confirm=False)
     site.start("--fixture")
     refused(site.sign_in())
-    (row,) = json.loads(site.actl(ID, "seen", "--json").stdout)["seen"]
+    (row,) = json.loads(site.orberad(ID, "seen", "--json").stdout)["seen"]
     assert (row["subject"], row["client"]) == (access.SUBJECT, "192.0.2.7")
-    site.actl("web", "login", "add", "identity", ID, row["subject"], "--label", row["label"])
-    assert row["command"].startswith(f"actl web login add identity {ID} ")
+    site.orberad("web", "login", "add", "identity", ID, row["subject"], "--label", row["label"])
+    assert row["command"].startswith(f"orberad web login add identity {ID} ")
     assert device_of(site, site.sign_in())["subject"] == access.SUBJECT
 
 
 def test_check_token_stdin(site):
     site.configure()
-    good = site.actl(ID, "check", "--token-stdin", "--json", text=access.token() + "\n")
+    good = site.orberad(ID, "check", "--token-stdin", "--json", text=access.token() + "\n")
     answer = json.loads(good.stdout)
     assert (answer["ok"], answer["subject"]) == (True, access.SUBJECT)
     head, payload, signature = access.token().split(".")
     flipped = ("A" if signature[9] != "A" else "B").join([signature[:9], signature[10:]])
-    bad = site.actl(
+    bad = site.orberad(
         ID, "check", "--token-stdin", "--json", check=False, text=f"{head}.{payload}.{flipped}\n"
     )
     assert (bad.returncode, json.loads(bad.stdout)["code"]) == (1, "jwt_sig")
@@ -139,7 +139,7 @@ def test_check_command(site):
     site.configure().list_owner()
     path = site.paths.plugin_state_dir / ID / "keys.json"
     before = path.read_bytes()
-    found = site.actl(ID, "check", "--json")
+    found = site.orberad(ID, "check", "--json")
     checks = {item["id"]: item["status"] for item in json.loads(found.stdout)["checks"]}
     assert checks == {
         "config": "ok",

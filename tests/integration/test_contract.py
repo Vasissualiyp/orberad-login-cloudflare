@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel.store import JsonStore
-from agentctl_core.testing.login_contract import LoginProviderContract
+from orberad.auth.types import LoginContext
+from orberad.kernel.store import JsonStore
+from orberad.testing.login_contract import LoginProviderContract
 from tests.stub_jwt import StubJwtService
 
-from actl_login_cloudflare import config
-from actl_login_cloudflare.provider import AccessProvider
-from actl_login_cloudflare.seen import Seen
+from orberad_login_cloudflare import config
+from orberad_login_cloudflare.provider import AccessProvider
+from orberad_login_cloudflare.seen import Seen
 
 SETTINGS = config.parse({"team": "example-team", "audience": "0123456789abcdef"})
 

@@ -11,17 +11,17 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from agentctl_core import builtin
-from agentctl_core.auth.types import LoginContext
-from agentctl_core.kernel import config as core_config
-from agentctl_core.kernel.boot import Booted, boot
-from agentctl_core.kernel.paths import Paths
-from agentctl_core.testing import plugins
+from orberad import builtin
+from orberad.auth.types import LoginContext
+from orberad.kernel import config as core_config
+from orberad.kernel.boot import Booted, boot
+from orberad.kernel.paths import Paths
+from orberad.testing import plugins
 from tests.conftest import OIDC, ROOT, need_oidc
 from tests.stub_jwt import StubJwtService, StubOidc
 from tests.support import netguard
 
-from actl_login_cloudflare import Plugin, contributor
+from orberad_login_cloudflare import Plugin, contributor
 
 PYTHONPATH = os.pathsep.join([str(ROOT / "src"), os.environ.get("PYTHONPATH", "")])
 SECTION = {"team": "example-team", "audience": "0123456789abcdef"}
@@ -117,7 +117,7 @@ def test_light_boot() -> None:
 
 
 def test_without_auth_package(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("agentctl_core.auth", "agentctl_core.auth.types"):
+    for name in ("orberad.auth", "orberad.auth.types"):
         monkeypatch.setitem(sys.modules, name, None)
     contributed: list = []
     api = SimpleNamespace(points=SimpleNamespace(contribute=lambda *a: contributed.append(a)))
@@ -128,20 +128,20 @@ def test_without_auth_package(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_register_imports_nothing_heavy() -> None:
     script = """
 import json, sys
-from agentctl_core import builtin
-from agentctl_core.kernel import config
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.paths import Paths
+from orberad import builtin
+from orberad.kernel import config
+from orberad.kernel.boot import boot
+from orberad.kernel.paths import Paths
 from tests.stub_jwt import StubOidc
-import actl_login_cloudflare
+import orberad_login_cloudflare
 cfg = config.Config({})
 found = builtin.light_contributors(config=cfg, env={}) + [StubOidc(None)]
 if sys.argv[1] == "with":
-    found.append(actl_login_cloudflare.contributor)
+    found.append(orberad_login_cloudflare.contributor)
 booted = boot(found, paths=Paths.from_env(), config=cfg)
 assert all(e.status == "ok" for e in booted.report), booted.report
 heavy = ("cryptography", "ssl", "urllib.request", "http.client", "subprocess", "socket",
-         "actl_login_oidc")
+         "orberad_login_oidc")
 print(json.dumps([name for name in heavy if name in sys.modules]))
 """
 
@@ -179,7 +179,7 @@ def test_broken_section_never_fails_boot(section: object) -> None:
     assert entry(booted).status == "ok", entry(booted).reason
     state = provider(booted).available(tunneled())
     assert not state.ok
-    assert "actl login-cloudflare check" in state.reason
+    assert "orberad login-cloudflare check" in state.reason
 
 
 def test_boot_writes_nothing() -> None:
@@ -201,7 +201,7 @@ def test_manifest(tmp_path: Path) -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert manifest["version"] == project["version"]
     assert [p.name for p in (ROOT / "src").iterdir() if (p / "__init__.py").is_file()] == [
-        "actl_login_cloudflare"
+        "orberad_login_cloudflare"
     ]
     listed = subprocess.run(
         ["git", "ls-files", "-s"], cwd=ROOT, capture_output=True, text=True, check=True
@@ -211,8 +211,8 @@ def test_manifest(tmp_path: Path) -> None:
     # The check boots the tree on trial, so what it requires must be installed there.
     home = plugins.home_with(real_trees()[1:], tmp_path / "home")
     found = subprocess.run(
-        [sys.executable, "-P", "-m", "agentctl_core", "plugin", "check", str(ROOT)],
-        env={**os.environ, "ACTL_HOME": str(home), "PYTHONPATH": PYTHONPATH},
+        [sys.executable, "-P", "-m", "orberad", "plugin", "check", str(ROOT)],
+        env={**os.environ, "ORBERAD_HOME": str(home), "PYTHONPATH": PYTHONPATH},
         capture_output=True,
         text=True,
         timeout=120,

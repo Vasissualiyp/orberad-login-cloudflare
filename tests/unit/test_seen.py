@@ -3,10 +3,10 @@ from __future__ import annotations
 import logging
 
 import pytest
-from agentctl_core.kernel.clock import FakeClock
-from agentctl_core.kernel.store import JsonStore
+from orberad.kernel.clock import FakeClock
+from orberad.kernel.store import JsonStore
 
-from actl_login_cloudflare.seen import Seen, add_command
+from orberad_login_cloudflare.seen import Seen, add_command
 
 
 @pytest.fixture
@@ -68,9 +68,9 @@ def test_a_write_that_fails_is_only_logged(tmp_path, caplog):
 def test_add_command_is_shell_quoted():
     row = {"subject": "https://a.example.com x';id", "label": "a b"}
     assert add_command("login-cloudflare", row) == (
-        "actl web login add identity login-cloudflare "
+        "orberad web login add identity login-cloudflare "
         "'https://a.example.com x'\"'\"';id' --label 'a b'"
     )
     assert add_command("login-cloudflare", {"subject": "alice", "label": ""}) == (
-        "actl web login add identity login-cloudflare alice"
+        "orberad web login add identity login-cloudflare alice"
     )

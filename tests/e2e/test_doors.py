@@ -15,9 +15,9 @@ import time
 from pathlib import Path
 
 import pytest
-from agentctl_core.auth import totp
-from agentctl_core.auth.identities import Identities
-from agentctl_core.testing.web import PERSON
+from orberad.auth import totp
+from orberad.auth.identities import Identities
+from orberad.testing.web import PERSON
 from tests.conftest import OIDC, PROXY, ROOT, need_oidc, need_proxy
 from tests.support import access
 from tests.support.real import (
@@ -70,7 +70,7 @@ def raising(base: Path, tree: Path, package: str) -> Path:
 
 def other_version(base: Path) -> Path:
     made = copied(base, OIDC, "newer-oidc")
-    service = made / "src" / "actl_login_oidc" / "service.py"
+    service = made / "src" / "orberad_login_oidc" / "service.py"
     text = service.read_text()
     assert 'VERSION = "1.0"' in text
     service.write_text(text.replace('VERSION = "1.0"', 'VERSION = "2.0"'))
@@ -100,12 +100,12 @@ STATES = {
 # The method is there and says why it is off.
 OFF = {
     "empty-section": "Not set up",
-    "no-team": "actl login-cloudflare check",
-    "no-audience": "actl login-cloudflare check",
-    "team-wrong-type": "actl login-cloudflare check",
-    "audience-wrong-type": "actl login-cloudflare check",
-    "team-another-host": "actl login-cloudflare check",
-    "unknown-key": "actl login-cloudflare check",
+    "no-team": "orberad login-cloudflare check",
+    "no-audience": "orberad login-cloudflare check",
+    "team-wrong-type": "orberad login-cloudflare check",
+    "audience-wrong-type": "orberad login-cloudflare check",
+    "team-another-host": "orberad login-cloudflare check",
+    "unknown-key": "orberad login-cloudflare check",
     "oidc-other-version": "Needs the login-oidc plugin.",
 }
 
@@ -113,11 +113,11 @@ OFF = {
 def trees(kind: str, base: Path) -> tuple[Path, ...]:
     need_oidc()
     if kind == "ours-raises":
-        return (raising(base, ROOT, "actl_login_cloudflare"), OIDC)
+        return (raising(base, ROOT, "orberad_login_cloudflare"), OIDC)
     if kind == "no-oidc":
         return (ROOT,)
     if kind == "oidc-raises":
-        return (ROOT, raising(base, OIDC, "actl_login_oidc"))
+        return (ROOT, raising(base, OIDC, "orberad_login_oidc"))
     if kind == "oidc-newer":
         return (ROOT, other_version(base))
     return (ROOT, OIDC)
@@ -159,14 +159,14 @@ def test_fail_closed_and_the_local_way_stays(tmp_path, short_dir, state):
             assert methods[ID]["ok"] is False and OFF[state] in methods[ID]["reason"]
         if state in ("register-raises", "oidc-missing", "oidc-raises", "oidc-disabled"):
             assert ID not in methods
-            listing = site.actl("plugin", "ls").stdout
+            listing = site.orberad("plugin", "ls").stdout
             assert ID in listing
         assert pair_in(site).get("/api/session").status == 200
-        code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+        code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
         assert site.request("POST", "/login/pair", {"code": code}).status == 200
-        assert access.SUBJECT in site.actl("web", "login", "list", "--json").stdout
-        site.actl("web", "login", "remove", "identity", ID, access.SUBJECT)
-        assert access.SUBJECT not in site.actl("web", "login", "list", "--json").stdout
+        assert access.SUBJECT in site.orberad("web", "login", "list", "--json").stdout
+        site.orberad("web", "login", "remove", "identity", ID, access.SUBJECT)
+        assert access.SUBJECT not in site.orberad("web", "login", "list", "--json").stdout
 
 
 def test_the_states_would_open_if_nothing_were_broken(site):
@@ -206,7 +206,7 @@ def test_a_hanging_certs_address_holds_up_nothing_else(tmp_path, short_dir):
         waiting = threading.Thread(target=stranger)
         waiting.start()
         time.sleep(0.5)
-        code = json.loads(site.actl("web", "pair", "--json").stdout)["code"]
+        code = json.loads(site.orberad("web", "pair", "--json").stdout)["code"]
         for check in (
             lambda: site.browser().get("/login"),
             lambda: site.browser().get("/login/state"),
@@ -330,7 +330,7 @@ def oidc_in(site, headers=None):
 
 
 def set_password(site):
-    """`actl web login add password --totp`, answering as a person would."""
+    """`orberad web login add password --totp`, answering as a person would."""
     command = ["web", "login", "add", "password", "--totp", "--password-stdin"]
     with subprocess.Popen(
         [sys.executable, "-P", "-u", "-c", PERSON, *command],
@@ -459,7 +459,7 @@ def test_removing_one_method_leaves_the_others_signed_in(every, gone):
     }
     assert [r.status for r in replies.values()] == [200] * 4
     args = ("password",) if gone == "password" else ("identity", gone, who[gone])
-    every.actl("web", "login", "remove", *args)
+    every.orberad("web", "login", "remove", *args)
     for name, reply in replies.items():
         assert session_of(every, reply) == (401 if name == gone else 200), name
 
@@ -470,7 +470,7 @@ def test_revoking_an_access_device_leaves_the_others(every):
     every.start()
     by_access, by_proxy = every.sign_in(), proxy_in(every)
     paired = pair_in(every)
-    every.actl("web", "revoke", device_of(every, by_access)["id"])
+    every.orberad("web", "revoke", device_of(every, by_access)["id"])
     assert session_of(every, by_access) == 401
     assert session_of(every, by_proxy) == 200
     assert paired.get("/api/session").status == 200
@@ -532,7 +532,7 @@ def test_one_listener_for_the_tunnel_and_the_proxy_by_mistake(tmp_path, short_di
         site.list_owner("alice", "login-proxy")
         lines = {
             c["id"]: c
-            for c in json.loads(site.actl(ID, "check", "--json", check=False).stdout)["checks"]
+            for c in json.loads(site.orberad(ID, "check", "--json", check=False).stdout)["checks"]
         }
         assert (
             lines["listener"]["status"] == "fail" and "remote-user" in lines["listener"]["detail"]

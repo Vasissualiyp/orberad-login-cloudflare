@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from actl_login_cloudflare.provider import NO_AGENT, browser_kind, hint
+from orberad_login_cloudflare.provider import NO_AGENT, browser_kind, hint
 
 FIREFOX = "Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0"
 CHROME = "Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0 Safari/537.36"

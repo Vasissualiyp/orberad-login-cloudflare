@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from agentctl_core.auth.exposure import ExposureError, parse_listen
+from orberad.auth.exposure import ExposureError, parse_listen
 
 # The only input: the e-mail header and the CF_Authorization cookie are never read.
 HEADER = "cf-access-jwt-assertion"

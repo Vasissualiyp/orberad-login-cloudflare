@@ -6,15 +6,15 @@ import shlex
 import sys
 
 import pytest
-from agentctl_core.auth.identities import Identities
-from agentctl_core.cli import main
-from agentctl_core.kernel.boot import boot
-from agentctl_core.kernel.config import Config
-from agentctl_core.kernel.corepoints import CorePoints
-from agentctl_core.kernel.paths import Paths
+from orberad.auth.identities import Identities
+from orberad.cli import main
+from orberad.kernel.boot import boot
+from orberad.kernel.config import Config
+from orberad.kernel.corepoints import CorePoints
+from orberad.kernel.paths import Paths
 from tests.stub_jwt import StubJwtService, StubOidc
 
-from actl_login_cloudflare import contributor
+from orberad_login_cloudflare import contributor
 
 ISSUER = "https://example-team.cloudflareaccess.com"
 SUBJECT = f"{ISSUER} alice-id"
@@ -24,7 +24,7 @@ CLAIMS = {"iss": ISSUER, "sub": "alice-id", "type": "app", "email": "alice@examp
 
 def listener(headers=("cf-access-jwt-assertion",)):
     return {
-        "address": "unix:/run/actl/proxy.sock",
+        "address": "unix:/run/orberad/proxy.sock",
         "trust": "proxy",
         "identity_headers": list(headers),
     }
@@ -159,7 +159,7 @@ def test_check_identity_listed():
 def test_check_leads_a_new_owner_through():
     _, found = checks(service=StubJwtService())
     assert found["identity"]["status"] == "warn"
-    steps = ["actl web login try login-cloudflare", "actl login-cloudflare seen"]
+    steps = ["orberad web login try login-cloudflare", "orberad login-cloudflare seen"]
     assert found["identity"]["fix"].splitlines() == steps
 
 
@@ -169,9 +169,9 @@ def test_check_wants_an_old_helper_entry_gone(others):
     for subject in (helper, *others):
         Identities(Paths.from_env()).add("login-cloudflare", subject, by="cli")
     _, found = checks(service=StubJwtService())
-    remove = f"actl web login remove identity login-cloudflare '{helper}'"
+    remove = f"orberad web login remove identity login-cloudflare '{helper}'"
     # the helper alone may be all that lets the server start, so it goes last
-    fix = remove if others else f"actl login-cloudflare seen\n{remove}"
+    fix = remove if others else f"orberad login-cloudflare seen\n{remove}"
     assert (found["identity"]["status"], found["identity"]["fix"]) == ("warn", fix)
 
 
@@ -209,7 +209,7 @@ def test_check_and_token_test_leave_the_key_cache_alone(monkeypatch):
 def test_token_stdin_ok_and_refused(monkeypatch):
     service = StubJwtService(answers={"good": CLAIMS, "bad": "sig"})
     command = (
-        f"actl web login add identity login-cloudflare {shlex.quote(SUBJECT)}"
+        f"orberad web login add identity login-cloudflare {shlex.quote(SUBJECT)}"
         " --label alice@example.com"
     )
     stdin(monkeypatch, "good\n")
@@ -255,7 +255,7 @@ def test_seen_text_and_json():
     store.parent.mkdir(parents=True, exist_ok=True)
     row = {"subject": SUBJECT, "label": "", "at": "2030-01-01T00:00:00+00:00", "client": "box1"}
     store.write_text(json.dumps({"v": 1, "rev": 1, "items": [row]}))
-    command = f"actl web login add identity login-cloudflare {shlex.quote(SUBJECT)}"
+    command = f"orberad web login add identity login-cloudflare {shlex.quote(SUBJECT)}"
     status, out = run("seen")
     assert status == 0
     assert out.splitlines() == [

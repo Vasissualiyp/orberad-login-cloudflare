@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from agentctl_core.kernel.config import Config
+from orberad.kernel.config import Config
 
-from actl_login_cloudflare import config
+from orberad_login_cloudflare import config
 
 AUD = "0123456789abcdef"
 ISSUER = "https://example-team.cloudflareaccess.com"
