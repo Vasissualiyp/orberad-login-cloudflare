@@ -1,5 +1,7 @@
 # orberad-login-cloudflare
 
+<img src="docs/orberad.svg" align="right" width="72" alt="The logo of Orberad">
+
 Sign in to the web page of [Orberad](https://github.com/Vasissualiyp/orberad) with the Cloudflare Access login in front of it.
 If your browser reaches the server through a Cloudflare Tunnel, you do not sign in a second time.
 
